@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Comment, SecurityLevel } from '../types';
 import { logger } from '../services/loggerService';
 
@@ -19,27 +18,25 @@ const ContentModule: React.FC<ContentModuleProps> = ({ securityLevel }) => {
     if (!newComment.trim()) return;
 
     const comment: Comment = {
-      id: Math.random().toString(36).substr(2, 9),
-      author,
+      id: Math.random().toString(36).slice(2, 11),
+      author: author.trim() || 'Anonymous',
       text: newComment,
-      date: new Date().toISOString().split('T')[0]
+      date: new Date().toISOString().split('T')[0],
     };
 
-    // Detect if XSS payload exists for logging
-    if (newComment.includes('<script>') || newComment.includes('onload=') || newComment.includes('onerror=')) {
-        logger.addLog('XSS Attempt', 'ATTACK', `Payload: ${newComment}`, 'Client');
+    if (/<script|onload\s*=|onerror\s*=/i.test(newComment)) {
+      logger.addLog('XSS test input', 'ATTACK', 'Potential HTML/script event handler entered in feedback form', 'Browser');
     }
 
-    setComments([...comments, comment]);
+    setComments(currentComments => [...currentComments, comment]);
     setNewComment('');
   };
 
   const renderCommentText = (text: string) => {
     if (securityLevel === SecurityLevel.LOW) {
-      // DANGEROUS: Rendering raw HTML allows XSS
+      // Deliberately unsafe training example; only use harmless input locally.
       return <div dangerouslySetInnerHTML={{ __html: text }} />;
     }
-    // SECURE: React escapes string by default
     return <div>{text}</div>;
   };
 
@@ -47,66 +44,46 @@ const ContentModule: React.FC<ContentModuleProps> = ({ securityLevel }) => {
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="bg-gray-800 border border-gray-700 rounded-xl p-8 shadow-lg">
         <h2 className="text-2xl font-bold mb-2">Nexus Feedback Portal</h2>
-        <p className="text-gray-400 mb-6 italic">A place for users to share their thoughts. (Stored XSS Lab)</p>
+        <p className="text-gray-400 mb-6">A small browser-side example showing the difference between inserting HTML and rendering text.</p>
+
+        <div className="bg-yellow-900/20 border border-yellow-800 rounded-lg p-4 mb-6 text-sm text-yellow-100">
+          LOW mode renders entered text as HTML. Keep this app on your own computer and use harmless examples such as <code>&lt;b&gt;Hello&lt;/b&gt;</code>. Do not paste untrusted or copied payloads.
+        </div>
 
         <div className="space-y-6">
           <div className="flex flex-col gap-4 bg-gray-900 p-6 rounded-lg border border-gray-700">
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Author Name</label>
-                <input 
-                  type="text" 
-                  value={author}
-                  onChange={(e) => setAuthor(e.target.value)}
-                  className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-sm focus:border-cyan-500 outline-none"
-                />
-              </div>
+            <div>
+              <label htmlFor="feedback-author" className="block text-xs font-bold text-gray-500 uppercase mb-1">Author name</label>
+              <input id="feedback-author" type="text" value={author} onChange={(event) => setAuthor(event.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded p-2 text-sm focus:border-cyan-500 outline-none" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Your Feedback</label>
-              <textarea 
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                placeholder="Share your thoughts... (Try <script>alert('XSS')</script> in LOW mode)"
-                className="w-full bg-gray-800 border border-gray-700 rounded p-4 text-sm focus:border-cyan-500 outline-none h-32"
-              />
+              <label htmlFor="feedback-text" className="block text-xs font-bold text-gray-500 uppercase mb-1">Your feedback</label>
+              <textarea id="feedback-text" value={newComment} onChange={(event) => setNewComment(event.target.value)} placeholder="Write a comment. Try harmless HTML like <b>Hello</b>." className="w-full bg-gray-800 border border-gray-700 rounded p-4 text-sm focus:border-cyan-500 outline-none h-32" />
             </div>
-            <button 
-              onClick={addComment}
-              className="bg-cyan-600 hover:bg-cyan-500 px-6 py-2 rounded font-bold transition-colors ml-auto"
-            >
-              Post Comment
+            <button type="button" onClick={addComment} disabled={!newComment.trim()} className="bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-2 rounded font-bold transition-colors ml-auto">
+              Post comment
             </button>
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-lg font-bold flex items-center gap-2">
-              <i className="fas fa-comments text-cyan-500"></i>
-              Recent Feedback ({comments.length})
-            </h3>
-            {comments.map(c => (
-              <div key={c.id} className="bg-gray-800 p-4 rounded border border-gray-700/50 hover:bg-gray-700/30 transition-all">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-bold text-cyan-400">{c.author}</span>
-                  <span className="text-[10px] text-gray-500">{c.date}</span>
-                </div>
-                <div className="text-gray-300 text-sm leading-relaxed">
-                  {renderCommentText(c.text)}
-                </div>
+            <h3 className="text-lg font-bold flex items-center gap-2"><i className="fas fa-comments text-cyan-500"></i>Recent feedback ({comments.length})</h3>
+            {comments.map(comment => (
+              <div key={comment.id} className="bg-gray-800 p-4 rounded border border-gray-700/50">
+                <div className="flex justify-between items-center mb-2 gap-4"><span className="font-bold text-cyan-400">{comment.author}</span><span className="text-xs text-gray-500">{comment.date}</span></div>
+                <div className="text-gray-300 text-sm leading-relaxed">{renderCommentText(comment.text)}</div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="bg-red-900/10 border border-red-800 p-6 rounded-xl">
-        <h4 className="text-red-500 font-bold mb-2">XSS Lab Objectives</h4>
-        <ul className="list-disc list-inside text-sm text-gray-300 space-y-2">
-          <li>Set Security Level to <b>LOW</b>.</li>
-          <li>Enter payload: <code>{`<script>alert('Nexus Vulnerable!')</script>`}</code></li>
-          <li>Observe how the script executes because the content is rendered as raw HTML.</li>
-          <li>Now set Security Level to <b>HIGH</b> and notice how the payload is rendered as plain text.</li>
-        </ul>
+      <div className="bg-gray-800 border border-gray-700 p-6 rounded-xl">
+        <h4 className="font-bold text-cyan-400 mb-2">What to compare</h4>
+        <ol className="list-decimal list-inside text-sm text-gray-300 space-y-2">
+          <li>Keep LOW selected and post <code>&lt;b&gt;Hello&lt;/b&gt;</code>. It appears bold.</li>
+          <li>Switch to HIGH and post the same text. It appears as literal text.</li>
+          <li>MEDIUM currently follows the same safe rendering path as HIGH.</li>
+        </ol>
       </div>
     </div>
   );

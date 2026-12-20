@@ -1,8 +1,5 @@
 {
-  "name": "Copy of CyberLab Nexus",
-  "description": "A comprehensive, purposefully vulnerable cybersecurity lab for practicing web attacks and defenses in a safe, isolated environment. Includes multi-layered modules for Authentication, Data Management, XSS, and Admin functions.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ]
+  "name": "CyberLab Nexus",
+  "description": "A local web app for exploring basic web-security concepts with simulated examples.",
+  "requestFramePermissions": []
 }
