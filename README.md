@@ -133,3 +133,10 @@ These modes are teaching switches only. They are not real security boundaries.
 ## License
 
 No license file is included yet. Do not assume the project is open for reuse until a license is added.
+
+
+---
+
+## Screenshots
+
+Screenshots are not included in this repository yet. Add a few screenshots here after running the project locally.
