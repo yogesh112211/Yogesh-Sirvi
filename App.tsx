@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
@@ -16,33 +15,54 @@ const App: React.FC = () => {
       <Layout securityLevel={securityLevel} setSecurityLevel={setSecurityLevel}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          
-          {/* Mocking subpages by directing to general module views for demonstration */}
           <Route path="/data/*" element={<DataModule securityLevel={securityLevel} />} />
           <Route path="/content/*" element={<ContentModule securityLevel={securityLevel} />} />
           <Route path="/admin/*" element={<AdminModule />} />
-          
-          {/* Simple Auth Mock */}
-          <Route path="/auth/login" element={
-            <div className="max-w-md mx-auto mt-20 p-8 bg-gray-800 border border-gray-700 rounded-xl shadow-2xl">
-              <h2 className="text-2xl font-bold mb-6 text-center">User Authentication</h2>
-              <form className="space-y-4" onSubmit={e => e.preventDefault()}>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Username</label>
-                  <input type="text" className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500" placeholder="admin" />
+          <Route
+            path="/auth/login"
+            element={
+              <div className="max-w-md mx-auto mt-20 p-8 bg-gray-800 border border-gray-700 rounded-xl shadow-2xl">
+                <h2 className="text-2xl font-bold mb-3 text-center">Login form demo</h2>
+                <p className="text-sm text-gray-400 mb-6">
+                  This is only a UI example. It does not authenticate users or create a session.
+                </p>
+                <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-username">
+                      Username
+                    </label>
+                    <input
+                      id="demo-username"
+                      type="text"
+                      autoComplete="off"
+                      className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500"
+                      placeholder="Enter any username"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-password">
+                      Password
+                    </label>
+                    <input
+                      id="demo-password"
+                      type="password"
+                      className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500"
+                      placeholder="Enter any password"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-cyan-600 hover:bg-cyan-500 py-3 rounded-lg font-bold transition-all mt-4"
+                  >
+                    Demo only - no login
+                  </button>
+                </form>
+                <div className="mt-6 p-4 bg-yellow-900/20 border border-yellow-800 rounded text-xs text-yellow-200">
+                  This form does not check passwords. The SQL injection-style example is available in the Student Records demo instead.
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
-                  <input type="password"  className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500" placeholder="••••••••" />
-                </div>
-                <button type="submit" className="w-full bg-cyan-600 hover:bg-cyan-500 py-3 rounded-lg font-bold transition-all mt-4">Login</button>
-              </form>
-              <div className="mt-6 p-4 bg-yellow-900/20 border border-yellow-800 rounded text-xs text-yellow-200">
-                <b>Lab Tip:</b> Brute-force and SQLi are active on this form when Security is set to LOW. Try <code>' OR 1=1 --</code> as username.
               </div>
-            </div>
-          } />
-
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
