@@ -1,35 +1,55 @@
-
 import { LogEntry } from '../types';
+
+const STORAGE_KEY = 'nexus_logs';
+const MAX_LOGS = 100;
 
 class LoggerService {
   private logs: LogEntry[] = [];
 
   constructor() {
-    this.addLog('System', 'INFO', 'Nexus Lab Initialization complete.', '127.0.0.1');
+    this.addLog('System', 'INFO', 'CyberLab Nexus started.', 'Browser');
   }
 
-  addLog(event: string, level: LogEntry['level'], details: string, ip: string = '127.0.0.1') {
+  addLog(event: string, level: LogEntry['level'], details: string, ip = 'Browser') {
     const entry: LogEntry = {
-      id: Math.random().toString(36).substr(2, 9),
+      id: Math.random().toString(36).slice(2, 11),
       timestamp: new Date().toISOString(),
       event,
       level,
       details,
-      ip
+      ip,
     };
+
     this.logs.unshift(entry);
-    // Persist to local storage for demo purposes
-    localStorage.setItem('nexus_logs', JSON.stringify(this.logs.slice(0, 100)));
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.logs.slice(0, MAX_LOGS)));
+    } catch {
+      // The app can still run if browser storage is disabled or full.
+    }
   }
 
   getLogs(): LogEntry[] {
-    const stored = localStorage.getItem('nexus_logs');
-    return stored ? JSON.parse(stored) : this.logs;
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) return this.logs;
+
+      const parsed: unknown = JSON.parse(stored);
+      if (Array.isArray(parsed)) return parsed as LogEntry[];
+    } catch {
+      // Ignore invalid or unavailable local storage and use in-memory logs.
+    }
+
+    return this.logs;
   }
 
   clearLogs() {
     this.logs = [];
-    localStorage.removeItem('nexus_logs');
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Nothing else to do if browser storage is unavailable.
+    }
   }
 }
 
