@@ -28,37 +28,19 @@ const App: React.FC = () => {
                 </p>
                 <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-username">
-                      Username
-                    </label>
-                    <input
-                      id="demo-username"
-                      type="text"
-                      autoComplete="off"
-                      className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500"
-                      placeholder="Enter any username"
-                    />
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-username">Username</label>
+                    <input id="demo-username" type="text" autoComplete="off" className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500" placeholder="Enter any username" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-password">
-                      Password
-                    </label>
-                    <input
-                      id="demo-password"
-                      type="password"
-                      className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500"
-                      placeholder="Enter any password"
-                    />
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1" htmlFor="demo-password">Password</label>
+                    <input id="demo-password" type="password" className="w-full bg-gray-900 border border-gray-700 rounded p-3 outline-none focus:border-cyan-500" placeholder="Enter any password" />
                   </div>
-                  <button
-                    type="submit"
-                    className="w-full bg-cyan-600 hover:bg-cyan-500 py-3 rounded-lg font-bold transition-all mt-4"
-                  >
+                  <button type="submit" className="w-full bg-cyan-600 hover:bg-cyan-500 py-3 rounded-lg font-bold transition-all mt-4">
                     Demo only - no login
                   </button>
                 </form>
                 <div className="mt-6 p-4 bg-yellow-900/20 border border-yellow-800 rounded text-xs text-yellow-200">
-                  This form does not check passwords. The SQL injection-style example is available in the Student Records demo instead.
+                  This form does not check passwords. The SQL injection-style example is in the Student Records demo.
                 </div>
               </div>
             }
